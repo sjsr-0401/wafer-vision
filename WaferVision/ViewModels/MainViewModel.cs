@@ -1,0 +1,57 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
+using WaferVision.Services;
+
+namespace WaferVision.ViewModels;
+
+public partial class MainViewModel : ObservableObject
+{
+    private readonly IImageService _imageService;
+
+    [ObservableProperty]
+    private object? _currentView;
+
+    [ObservableProperty]
+    private string _statusMessage = "Ready";
+
+    public ImageViewerViewModel ImageViewer { get; }
+    public StatisticsViewModel Statistics { get; }
+
+    public MainViewModel(IImageService imageService, IDetectionService detectionService, SyntheticDataGenerator generator)
+    {
+        _imageService = imageService;
+        ImageViewer = new ImageViewerViewModel(imageService, detectionService, generator, this);
+        Statistics = new StatisticsViewModel();
+        CurrentView = ImageViewer;
+    }
+
+    [RelayCommand]
+    private void ShowImageViewer()
+    {
+        CurrentView = ImageViewer;
+    }
+
+    [RelayCommand]
+    private void ShowStatistics()
+    {
+        Statistics.UpdateFromResults(ImageViewer.AllDefectResults);
+        CurrentView = Statistics;
+    }
+
+    [RelayCommand]
+    private void LoadImage()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = "Image files|*.png;*.jpg;*.jpeg;*.bmp;*.tiff;*.tif|All files|*.*",
+            Title = "Open Wafer Image"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            ImageViewer.LoadFromFile(dialog.FileName);
+            CurrentView = ImageViewer;
+        }
+    }
+}
