@@ -30,6 +30,8 @@
                                Foreground="{StaticResource ForegroundDimBrush}" Margin="8,0,0,8" />
                     <Button Content="🔬  Image Viewer" Command="{Binding ShowImageViewerCommand}"
                             HorizontalContentAlignment="Left" Margin="0,2" />
+                    <Button Content="⬡  Edge Analysis" Command="{Binding ShowEdgeAnalysisCommand}"
+                            HorizontalContentAlignment="Left" Margin="0,2" />
                     <Button Content="📊  Statistics" Command="{Binding ShowStatisticsCommand}"
                             HorizontalContentAlignment="Left" Margin="0,2" />
                 </StackPanel>
@@ -61,6 +63,9 @@
                 </DataTemplate>
                 <DataTemplate DataType="{x:Type vm:StatisticsViewModel}">
                     <views:StatisticsView />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:EdgeAnalysisViewModel}">
+                    <views:EdgeAnalysisView />
                 </DataTemplate>
             </ContentControl.Resources>
         </ContentControl>

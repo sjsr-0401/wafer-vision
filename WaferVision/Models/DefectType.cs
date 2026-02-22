@@ -6,5 +6,6 @@ public enum DefectType
     Particle,
     Crack,
     Stain,
-    Edge
+    Edge,
+    EdgeCrack
 }

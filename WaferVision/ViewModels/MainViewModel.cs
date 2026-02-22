@@ -17,12 +17,15 @@ public partial class MainViewModel : ObservableObject
 
     public ImageViewerViewModel ImageViewer { get; }
     public StatisticsViewModel Statistics { get; }
+    public EdgeAnalysisViewModel EdgeAnalysis { get; }
 
-    public MainViewModel(IImageService imageService, IDetectionService detectionService, SyntheticDataGenerator generator)
+    public MainViewModel(IImageService imageService, IDetectionService detectionService,
+        SyntheticDataGenerator generator, WaferEdgeAnalyzer edgeAnalyzer)
     {
         _imageService = imageService;
         ImageViewer = new ImageViewerViewModel(imageService, detectionService, generator, this);
         Statistics = new StatisticsViewModel();
+        EdgeAnalysis = new EdgeAnalysisViewModel(imageService, edgeAnalyzer, generator, this);
         CurrentView = ImageViewer;
     }
 
@@ -40,6 +43,12 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ShowEdgeAnalysis()
+    {
+        CurrentView = EdgeAnalysis;
+    }
+
+    [RelayCommand]
     private void LoadImage()
     {
         var dialog = new OpenFileDialog
@@ -51,6 +60,7 @@ public partial class MainViewModel : ObservableObject
         if (dialog.ShowDialog() == true)
         {
             ImageViewer.LoadFromFile(dialog.FileName);
+            EdgeAnalysis.LoadFromFile(dialog.FileName);
             CurrentView = ImageViewer;
         }
     }

@@ -8,6 +8,79 @@ public class SyntheticDataGenerator
     private readonly Random _rng = new();
     private const int ImageSize = 512;
 
+    /// <summary>
+    /// Generate a synthetic wafer with edge cracks for the 25-segment analysis.
+    /// </summary>
+    public WaferImage GenerateWithEdgeCracks()
+    {
+        var mat = new Mat(ImageSize, ImageSize, MatType.CV_8UC3, new Scalar(30, 30, 30));
+        var center = new Point(ImageSize / 2, ImageSize / 2);
+        int radius = ImageSize / 2 - 20;
+
+        // Draw wafer base
+        Cv2.Circle(mat, center, radius, new Scalar(180, 180, 180), -1, LineTypes.AntiAlias);
+        Cv2.Circle(mat, center, radius, new Scalar(140, 140, 140), 2, LineTypes.AntiAlias);
+
+        // Add texture
+        using var noise = new Mat(ImageSize, ImageSize, MatType.CV_8UC3);
+        Cv2.Randn(noise, Scalar.All(0), Scalar.All(8));
+        using var waferMask = Mat.Zeros(ImageSize, ImageSize, MatType.CV_8UC1).ToMat();
+        Cv2.Circle(waferMask, center, radius - 5, Scalar.White, -1);
+        using var maskedNoise = new Mat();
+        Cv2.BitwiseAnd(noise, noise, maskedNoise, waferMask);
+        Cv2.Add(mat, maskedNoise, mat);
+
+        // Concentric rings
+        for (int r = 40; r < radius; r += 60)
+            Cv2.Circle(mat, center, r, new Scalar(175, 175, 175), 1, LineTypes.AntiAlias);
+
+        // Generate edge cracks in random segments (2-6 cracks out of 25 segments)
+        int crackCount = _rng.Next(2, 7);
+        double degreesPerSegment = 360.0 / 25;
+        int innerRadius = (int)(radius * 0.92);
+        var usedSegments = new HashSet<int>();
+
+        for (int i = 0; i < crackCount; i++)
+        {
+            int seg;
+            do { seg = _rng.Next(0, 25); } while (usedSegments.Contains(seg));
+            usedSegments.Add(seg);
+
+            double startAngle = seg * degreesPerSegment;
+            double midAngle = (startAngle + degreesPerSegment / 2) * Math.PI / 180.0;
+
+            // Draw crack-like feature in the edge zone of this segment
+            int edgeMid = (radius + innerRadius) / 2;
+            int cx = (int)(center.X + edgeMid * Math.Cos(midAngle));
+            int cy = (int)(center.Y + edgeMid * Math.Sin(midAngle));
+
+            // Jagged crack line
+            var points = new List<Point> { new(cx, cy) };
+            int segments = _rng.Next(3, 8);
+            for (int s = 0; s < segments; s++)
+            {
+                int dx = _rng.Next(-8, 9);
+                int dy = _rng.Next(-8, 9);
+                var last = points[^1];
+                points.Add(new Point(last.X + dx, last.Y + dy));
+            }
+
+            var crackColor = new Scalar(40, 40, 40);
+            for (int j = 0; j < points.Count - 1; j++)
+                Cv2.Line(mat, points[j], points[j + 1], crackColor, _rng.Next(1, 3), LineTypes.AntiAlias);
+
+            // Dark spot near crack
+            Cv2.Circle(mat, new Point(cx + _rng.Next(-5, 6), cy + _rng.Next(-5, 6)),
+                _rng.Next(3, 7), new Scalar(50, 50, 50), -1, LineTypes.AntiAlias);
+        }
+
+        return new WaferImage
+        {
+            FilePath = "synthetic_edge_wafer.png",
+            Mat = mat
+        };
+    }
+
     public WaferImage Generate()
     {
         var mat = new Mat(ImageSize, ImageSize, MatType.CV_8UC3, new Scalar(30, 30, 30));

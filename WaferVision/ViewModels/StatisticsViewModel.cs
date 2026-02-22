@@ -51,7 +51,8 @@ public partial class StatisticsViewModel : ObservableObject
             [DefectType.Particle] = SKColors.Yellow,
             [DefectType.Crack] = SKColors.Orange,
             [DefectType.Stain] = SKColors.Magenta,
-            [DefectType.Edge] = SKColors.Cyan
+            [DefectType.Edge] = SKColors.Cyan,
+            [DefectType.EdgeCrack] = new SKColor(255, 100, 100)
         };
 
         // Pie chart

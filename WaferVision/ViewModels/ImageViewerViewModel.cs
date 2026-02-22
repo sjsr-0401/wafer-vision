@@ -145,6 +145,7 @@ public partial class ImageViewerViewModel : ObservableObject
         DefectType.Crack => new Scalar(0, 128, 255),     // Orange
         DefectType.Stain => new Scalar(255, 0, 255),     // Magenta
         DefectType.Edge => new Scalar(255, 255, 0),      // Cyan
+        DefectType.EdgeCrack => new Scalar(0, 0, 255),   // Red
         _ => new Scalar(255, 255, 255)
     };
 }

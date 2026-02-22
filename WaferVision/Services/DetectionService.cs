@@ -100,6 +100,7 @@ public class DetectionService : IDetectionService
             DefectType.Crack => circularity < 0.2 ? 0.85 : 0.70,
             DefectType.Stain => area > 5000 ? 0.88 : 0.75,
             DefectType.Edge => 0.65,
+            DefectType.EdgeCrack => 0.82,
             _ => 0.60
         };
 

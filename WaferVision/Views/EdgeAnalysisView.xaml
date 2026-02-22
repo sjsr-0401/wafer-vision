@@ -1,0 +1,103 @@
+<UserControl x:Class="WaferVision.Views.EdgeAnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:WaferVision.ViewModels"
+             xmlns:converters="clr-namespace:WaferVision.Converters">
+    <UserControl.Resources>
+        <converters:SegmentDisplayConverter x:Key="SegmentDisplayConverter" />
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource TertiaryBackgroundBrush}" Padding="12,8">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="▶ Generate Edge Sample" Command="{Binding GenerateSampleCommand}"
+                        Style="{StaticResource AccentButton}" Margin="0,0,8,0" />
+                <Button Content="🔍 Run Edge Analysis" Command="{Binding RunEdgeAnalysisCommand}" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding ImageInfo}" VerticalAlignment="Center"
+                           Foreground="{StaticResource ForegroundDimBrush}" Margin="16,0,0,0" />
+                <TextBlock VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Run Text="Defective: " Foreground="{StaticResource ForegroundDimBrush}" />
+                    <Run Text="{Binding DefectiveSegments, Mode=OneWay}" Foreground="Red" FontWeight="Bold" />
+                    <Run Text=" / " Foreground="{StaticResource ForegroundDimBrush}" />
+                    <Run Text="{Binding TotalSegments, Mode=OneWay}" Foreground="{StaticResource AccentBrush}" />
+                    <Run Text=" segments" Foreground="{StaticResource ForegroundDimBrush}" />
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- Image Display -->
+        <Grid Grid.Row="1" Margin="12">
+            <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4"
+                    Visibility="{Binding HasImage, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="⬡" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                    <TextBlock Text="Wafer Edge Crack Analysis" FontSize="16"
+                               Foreground="{StaticResource ForegroundDimBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="25-Segment CNN approach (KIPS Paper)" FontSize="12"
+                               Foreground="{StaticResource ForegroundDimBrush}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    <TextBlock Text="Click 'Generate Edge Sample' to begin" FontSize="12"
+                               Foreground="{StaticResource ForegroundDimBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4"
+                    Visibility="{Binding HasImage, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Image Source="{Binding DisplayImage}" Stretch="Uniform" Margin="8"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+            </Border>
+        </Grid>
+
+        <!-- Segment Results -->
+        <Border Grid.Row="2" Background="{StaticResource SecondaryBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+                MaxHeight="200">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Edge Segment Results (25 segments)" FontWeight="SemiBold" Margin="12,8"
+                           Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Grid.Row="1" Text="{Binding AnalysisStatus}" Margin="12,0,12,4"
+                           Foreground="{StaticResource ForegroundDimBrush}" FontSize="11" TextWrapping="Wrap" />
+                <ListBox Grid.Row="2" ItemsSource="{Binding SegmentResults}" Margin="12,0,12,8"
+                         Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="2" Padding="6,3" CornerRadius="3" MinWidth="55"
+                                    HorizontalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#333" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasDefect}" Value="True">
+                                                <Setter Property="Background" Value="#8B0000" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock FontFamily="Consolas" FontSize="11" Foreground="White"
+                                           HorizontalAlignment="Center"
+                                           Text="{Binding Converter={StaticResource SegmentDisplayConverter}}" />
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

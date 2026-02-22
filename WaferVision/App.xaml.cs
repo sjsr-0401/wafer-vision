@@ -22,6 +22,7 @@ public partial class App : Application
         services.AddSingleton<IImageService, ImageService>();
         services.AddSingleton<IDetectionService, DetectionService>();
         services.AddSingleton<SyntheticDataGenerator>();
+        services.AddSingleton<WaferEdgeAnalyzer>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
     }
